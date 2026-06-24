@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #060d07;
+      font-family: 'Courier New', monospace;
+    }
+
+    .calc {
+      width: 340px;
+      border-radius: 24px;
+      background: #0d1117;
+      border: 1px solid #1e2d1e;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .blob {
+      position: absolute;
+      top: -80px; left: -60px;
+      width: 260px; height: 200px;
+      background: radial-gradient(ellipse, rgba(34,197,94,0.13) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob2 {
+      position: absolute;
+      top: 60px; right: -80px;
+      width: 200px; height: 160px;
+      background: radial-gradient(ellipse, rgba(16,185,129,0.09) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      min-height: 148px;
+      padding: 1.75rem 1.5rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border-bottom: 1px solid #1a2e1a;
+    }
+
+    .expr-line {
+      font-size: 22px;
+      color: #d1fae5;
+      text-align: right;
+      word-break: break-all;
+      min-height: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .live-line {
+      font-size: 15px;
+      color: #34d399;
+      text-align: right;
+      min-height: 22px;
+      margin-top: 4px;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+    .live-line.show { opacity: 1; }
+
+    .btns {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 14px;
+      background: #0d1117;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      height: 68px;
+      font-size: 18px;
+      font-family: 'Courier New', monospace;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.09s, filter 0.12s;
+      user-select: none;
+      color: #e2fce8;
+      background: #131f14;
+      border: 1px solid #1c2e1d;
+    }
+
+    .btn:hover { filter: brightness(1.18); }
+    .btn:active { transform: scale(0.92); filter: brightness(0.9); }
+
+    .btn.fn-ac {
+      background: #1a0e0e;
+      color: #f87171;
+      border-color: #2e1515;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .btn.fn-del {
+      background: #0f1a12;
+      color: #6ee7b7;
+      border-color: #1a2e1e;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .btn.fn-pct {
+      background: #0f1820;
+      color: #67e8f9;
+      border-color: #162530;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    .btn.op {
+      background: #0f1f1a;
+      color: #34d399;
+      border-color: #1a3028;
+      font-size: 20px;
+    }
+
+    .btn.op.lit {
+      background: #143322;
+      border-color: #22543d;
+      color: #6ee7b7;
+    }
+
+    .btn.eq {
+      background: #166534;
+      color: #d1fae5;
+      border-color: #15803d;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .btn.eq:hover { filter: brightness(1.25); }
+
+    .calc-foot {
+      background: #0d1117;
+      text-align: center;
+      padding: 8px;
+      font-size: 11px;
+      color: #1e3a22;
+      font-family: Arial, sans-serif;
+      letter-spacing: 0.07em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calc">
+    <div class="blob"></div>
+    <div class="blob2"></div>
+
+    <div class="screen">
+      <div class="expr-line" id="exprLine">0</div>
+      <div class="live-line" id="liveLine"></div>
+    </div>
+
+    <div class="btns" id="btns">
+      <button class="btn fn-ac"  data-val="AC">AC</button>
+      <button class="btn fn-del" data-val="DEL">DEL</button>
+      <button class="btn fn-pct" data-val="%">%</button>
+      <button class="btn op"     data-val="÷">÷</button>
+
+      <button class="btn" data-val="7">7</button>
+      <button class="btn" data-val="8">8</button>
+      <button class="btn" data-val="9">9</button>
+      <button class="btn op" data-val="×">×</button>
+
+      <button class="btn" data-val="4">4</button>
+      <button class="btn" data-val="5">5</button>
+      <button class="btn" data-val="6">6</button>
+      <button class="btn op" data-val="−">−</button>
+
+      <button class="btn" data-val="1">1</button>
+      <button class="btn" data-val="2">2</button>
+      <button class="btn" data-val="3">3</button>
+      <button class="btn op" data-val="+">+</button>
+
+      <button class="btn" data-val="0">0</button>
+      <button class="btn" data-val="00">00</button>
+      <button class="btn" data-val=".">.</button>
+      <button class="btn eq" data-val="=">=</button>
+    </div>
+
+    <div class="calc-foot">live preview · keyboard ready</div>
+  </div>
+
+  <script>
+    const exprLine = document.getElementById('exprLine');
+    const liveLine  = document.getElementById('liveLine');
+    const btns      = document.getElementById('btns');
+
+    let current    = '0';
+    let prevValue  = null;
+    let operator   = null;
+    let justCalc   = false;
+    let hasDecimal = false;
+    let activeOpEl = null;
+
+    function fmt(n) {
+      if (!isFinite(n) || isNaN(n)) return null;
+      return parseFloat(n.toPrecision(10)).toString();
+    }
+
+    function setExpr(val) {
+      exprLine.textContent = val || '0';
+    }
+
+    function showLive(val) {
+      if (val === null) {
+        liveLine.classList.remove('show');
+        liveLine.textContent = '';
+      } else {
+        liveLine.textContent = '= ' + val;
+        liveLine.classList.add('show');
+      }
+    }
+
+    function computeLive() {
+      if (prevValue === null || operator === null) { showLive(null); return; }
+      let b = parseFloat(current);
+      if (isNaN(b)) { showLive(null); return; }
+      let a = prevValue, res;
+      if (operator === '÷') {
+        if (b === 0) { showLive('∞'); return; }
+        res = a / b;
+      } else if (operator === '×') res = a * b;
+      else if (operator === '−') res = a - b;
+      else if (operator === '+')  res = a + b;
+      let f = fmt(res);
+      if (f !== null) showLive(f); else showLive(null);
+    }
+
+    function litOp(sym) {
+      if (activeOpEl) activeOpEl.classList.remove('lit');
+      btns.querySelectorAll('.btn.op').forEach(b => {
+        if (b.dataset.val === sym) { b.classList.add('lit'); activeOpEl = b; }
+      });
+    }
+
+    function clearLit() {
+      if (activeOpEl) { activeOpEl.classList.remove('lit'); activeOpEl = null; }
+    }
+
+    function doCalc() {
+      if (prevValue === null || operator === null) return null;
+      let a = prevValue, b = parseFloat(current);
+      if (isNaN(b)) return null;
+      if (operator === '÷' && b === 0) return 'ERR';
+      let res;
+      if (operator === '÷')      res = a / b;
+      else if (operator === '×') res = a * b;
+      else if (operator === '−') res = a - b;
+      else if (operator === '+') res = a + b;
+      return fmt(res);
+    }
+
+    function buildExprDisplay() {
+      if (prevValue !== null && operator !== null) {
+        return fmt(prevValue) + operator + current;
+      }
+      return current;
+    }
+
+    function handle(val) {
+      if (val === 'AC') {
+        current = '0'; prevValue = null; operator = null;
+        justCalc = false; hasDecimal = false;
+        setExpr('0'); showLive(null); clearLit();
+        return;
+      }
+
+      if (val === 'DEL') {
+        if (justCalc) return;
+        if (current.length > 1) {
+          current = current.slice(0, -1);
+          hasDecimal = current.includes('.');
+        } else {
+          current = '0';
+          hasDecimal = false;
+        }
+        setExpr(buildExprDisplay());
+        computeLive();
+        return;
+      }
+
+      if (val === '%') {
+        let v = parseFloat(current);
+        if (!isNaN(v)) {
+          current = fmt(v / 100);
+          hasDecimal = current.includes('.');
+          setExpr(buildExprDisplay());
+          computeLive();
+        }
+        return;
+      }
+
+      if (['+', '−', '×', '÷'].includes(val)) {
+        if (operator && !justCalc && prevValue !== null) {
+          let r = doCalc();
+          if (r && r !== 'ERR') current = r;
+        }
+        prevValue = parseFloat(current);
+        operator = val; justCalc = false;
+        current = '0'; hasDecimal = false;
+        showLive(null);
+        setExpr(fmt(prevValue) + val);
+        litOp(val);
+        return;
+      }
+
+      if (val === '=') {
+        if (operator && prevValue !== null) {
+          let b = current;
+          let r = doCalc();
+          let hist = fmt(prevValue) + operator + b + '=';
+          if (!r || r === 'ERR') {
+            setExpr('Cannot divide by 0');
+            showLive(null);
+            setTimeout(() => { current = '0'; setExpr('0'); }, 1800);
+          } else {
+            setExpr(hist);
+            showLive(r);
+            current = r;
+            hasDecimal = r.includes('.');
+          }
+          operator = null; prevValue = null; justCalc = true; clearLit();
+        }
+        return;
+      }
+
+      if (val === '.') {
+        if (justCalc) {
+          current = '0'; justCalc = false; prevValue = null;
+          operator = null; clearLit();
+        }
+        if (!hasDecimal) { current += '.'; hasDecimal = true; }
+        setExpr(buildExprDisplay());
+        computeLive();
+        return;
+      }
+
+      if (/^[0-9]+$/.test(val)) {
+        if (justCalc) {
+          current = '0'; justCalc = false; prevValue = null;
+          operator = null; hasDecimal = false; clearLit();
+        }
+        if (val === '00') {
+          if (current !== '0') {
+            if (current.replace('-', '').replace('.', '').length < 10) current += '00';
+          }
+        } else {
+          if (current === '0') current = val;
+          else if (current.replace('-', '').replace('.', '').length < 10) current += val;
+        }
+        setExpr(buildExprDisplay());
+        computeLive();
+      }
+    }
+
+    btns.addEventListener('click', function(e) {
+      const b = e.target.closest('.btn');
+      if (b) handle(b.dataset.val);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      const map = {
+        '0':'0','1':'1','2':'2','3':'3','4':'4','5':'5',
+        '6':'6','7':'7','8':'8','9':'9',
+        '.':'.', '+':'+', '-':'−', '*':'×', '/':'÷',
+        'Enter':'=', '=':'=', 'Escape':'AC', 'Backspace':'DEL', '%':'%'
+      };
+      const v = map[e.key];
+      if (v) { e.preventDefault(); handle(v); }
+    });
+  </script>
+
+</body>
+</html>
